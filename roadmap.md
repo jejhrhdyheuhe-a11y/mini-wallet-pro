@@ -5,3 +5,5 @@
 - [ ] Dashboard-only settings for the owner: leaked password protection, site URL + redirect URLs (`/auth`, `/reset-password`), Google provider (optional), custom SMTP for email delivery.
 - [ ] Real-money Add Money: payment provider not chosen. Webhook with signature check, reconciliation and refunds wait on that; demo mode stays on.
 - [ ] Email notification for wallet credits: waits on email delivery being configured.
+- [ ] Vercel: owner deploys from the GitHub repo (no environment variables required), then adds the Vercel address to the Supabase auth redirect URLs. The Vercel build target could not be exercised inside Lovable.
+- [ ] Owner signs in on the real project and repeats add money / send once; checks so far used stand-in backend responses.

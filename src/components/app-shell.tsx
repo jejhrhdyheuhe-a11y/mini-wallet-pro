@@ -160,7 +160,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
           <div className="mx-auto grid h-14 max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4">
             <div className="flex min-w-0 items-center gap-2">
               {back ? (
@@ -231,7 +231,7 @@ export function AppShell({
                 key={item.to}
                 to={item.to}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground",
+                  "flex min-h-14 select-none flex-col items-center justify-end gap-1 py-2 text-[11px] font-medium text-muted-foreground transition-transform active:scale-95",
                 )}
                 activeProps={{ className: "!text-foreground" }}
               >

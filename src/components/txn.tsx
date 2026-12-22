@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import amazonMark from "@/assets/amazon-mark.svg.asset.json";
+import { AmazonMark } from "@/components/brand-marks";
 import { StatusBadge } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,9 +63,8 @@ function TxnIcon({ t, credit }: { t: Txn; credit: boolean }) {
 }
 
 /** A known brand's logo for the sender of a credit, matched on the stored sender name. */
-function brandLogo(t: Txn, credit: boolean): { src: string; name: string } | null {
-  if (credit && /^amazon\b/i.test(t.sender_name.trim()))
-    return { src: amazonMark.url, name: "Amazon" };
+function brandLogo(t: Txn, credit: boolean): typeof AmazonMark | null {
+  if (credit && /^amazon\b/i.test(t.sender_name.trim())) return AmazonMark;
   return null;
 }
 
@@ -104,22 +103,16 @@ export function TxnRow({
   featured?: boolean;
 }) {
   const credit = isCredit(t, userId);
-  const brand = featured ? brandLogo(t, credit) : null;
+  const Brand = featured ? brandLogo(t, credit) : null;
   return (
     <button
       type="button"
       onClick={() => onOpen(t)}
       className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-ring"
     >
-      {brand ? (
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-success/80">
-          <img
-            src={brand.src}
-            alt={`${brand.name} logo`}
-            width={24}
-            height={24}
-            className="size-6 translate-y-px object-contain"
-          />
+      {Brand ? (
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-success/80 text-white">
+          <Brand className="size-6 translate-y-px" data-testid="brand-logo" />
         </span>
       ) : (
         <TxnIcon t={t} credit={credit} />

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { AppShell, useSignOut } from "@/components/app-shell";
+import { InstallAppCard } from "@/components/install-app";
 import { ErrorState, ListSkeleton, Panel } from "@/components/states";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -287,6 +288,10 @@ function ProfilePage() {
             </div>
           ))}
         </div>
+      </Panel>
+
+      <Panel className="mt-5 empty:hidden">
+        <InstallAppCard />
       </Panel>
 
       <Panel className="mt-5">

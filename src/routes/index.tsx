@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChartPie, History, QrCode, Send, ShieldCheck, Zap } from "lucide-react";
 
+import { InstallAppButton } from "@/components/install-app";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 
@@ -97,6 +98,7 @@ function Landing() {
               <Button asChild size="lg" variant="secondary">
                 <Link to="/home">Open my wallet</Link>
               </Button>
+              <InstallAppButton />
             </div>
             <p className="mt-5 text-xs text-muted-foreground">
               Mini Wallet currently runs in demo mode: balances are demo credits, not real money.
