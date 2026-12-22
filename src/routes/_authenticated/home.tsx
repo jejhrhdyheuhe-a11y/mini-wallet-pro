@@ -51,7 +51,7 @@ function HomePage() {
   const month = summary.data?.[0];
 
   return (
-    <AppShell title="Mini Wallet">
+    <AppShell title="Small Pay India">
       <Tabs defaultValue="wallet">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="wallet">Wallet</TabsTrigger>
