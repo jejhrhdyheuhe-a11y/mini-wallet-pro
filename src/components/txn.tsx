@@ -111,9 +111,7 @@ export function TxnRow({
       className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-ring"
     >
       {Brand ? (
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-success/80 text-white">
-          <Brand className="size-6 translate-y-px" data-testid="brand-logo" />
-        </span>
+        <Brand className="size-11 shrink-0 rounded-full" data-testid="brand-logo" />
       ) : (
         <TxnIcon t={t} credit={credit} />
       )}
