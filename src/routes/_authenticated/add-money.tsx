@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CircleCheck, Info, Lock } from "lucide-react";
+import { CircleCheck, Lock } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -164,13 +164,6 @@ function AddMoneyPage() {
         </Panel>
       ) : (
         <Panel>
-          <div className="mb-4 flex gap-2.5 rounded-xl bg-warning/10 p-3 text-sm text-warning">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <p>
-              Demo mode is on. You'll get demo credits to try the wallet. No real money is charged
-              or stored.
-            </p>
-          </div>
           <form onSubmit={submit} noValidate className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="amount">Amount (₹)</Label>

@@ -19,13 +19,7 @@ import { ReceiptDialog, TxnRow } from "@/components/txn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatINR } from "@/lib/money";
-import {
-  meQuery,
-  recentTxnsQuery,
-  settingsQuery,
-  summaryQuery,
-  type Txn,
-} from "@/lib/wallet-queries";
+import { meQuery, recentTxnsQuery, summaryQuery, type Txn } from "@/lib/wallet-queries";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({ meta: [{ title: "Home — Mini Wallet" }, { name: "robots", content: "noindex" }] }),
@@ -41,7 +35,6 @@ const actions = [
 
 function HomePage() {
   const me = useQuery(meQuery);
-  const settings = useQuery(settingsQuery);
   const recent = useQuery(recentTxnsQuery(me.data?.userId ?? ""));
   const summary = useQuery(summaryQuery(1));
   const [hiddenOverride, setHiddenOverride] = useState<boolean | null>(null);
@@ -73,16 +66,9 @@ function HomePage() {
               aria-hidden="true"
             />
             <div className="relative">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-widest text-white/70">
-                  Wallet balance
-                </p>
-                {settings.data?.demo_mode && (
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium">
-                    Demo credits
-                  </span>
-                )}
-              </div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-white/70">
+                Wallet balance
+              </p>
               <div className="mt-2 flex items-center gap-3">
                 {me.isPending ? (
                   <Skeleton className="h-10 w-44 bg-white/20" />
