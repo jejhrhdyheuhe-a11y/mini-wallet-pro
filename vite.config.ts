@@ -23,7 +23,8 @@ export default defineConfig({
       injectRegister: null,
       devOptions: { enabled: false },
       filename: "sw.js",
-      outDir: "dist/client",
+      // Browser files land in dist/client on Lovable hosting and in .vercel/output/static on Vercel.
+      outDir: process.env["VERCEL"] ? ".vercel/output/static" : "dist/client",
       manifest: false, // public/manifest.webmanifest is the manifest
       workbox: {
         navigateFallback: null,
