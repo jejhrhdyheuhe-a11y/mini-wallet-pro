@@ -1,0 +1,12 @@
+[
+  {"capability":"code","source":"mini-wallet-main_1.zip (TanStack Start app)","outcome":"imported in full; Admin Wallet Credit, recipient search, receipt balance and sign-up resend added","status":"verified","next_action":"none"},
+  {"capability":"schema","source":"owner's Supabase project bgejdwkpnrrmrraxifvn","outcome":"kept in place at the owner's instruction (not moved to Lovable Cloud); tables and admin_credit_wallet confirmed present by read-only probe","status":"kept","next_action":"apply database/migrations 0004 and 0005 once the project is connected"},
+  {"capability":"records","source":"owner's Supabase project","outcome":"untouched; no data was read, written or moved","status":"kept","next_action":"none"},
+  {"capability":"auth identities","source":"Supabase Auth on the owner's project","outcome":"kept; email sign-in on, email confirmation required, Google off","status":"kept","next_action":"owner sets redirect URLs and leaked password protection in the dashboard"},
+  {"capability":"authorization","source":"RLS + role-checked SQL functions","outcome":"hardening written and tested on a local copy (102 checks)","status":"pending","next_action":"apply 0005 to the real project"},
+  {"capability":"uploaded file bytes","source":"private avatars bucket","outcome":"kept","status":"kept","next_action":"confirm bucket is private with the inspect script"},
+  {"capability":"external providers","source":"none","outcome":"no payment provider; demo credits only","status":"pending","next_action":"owner chooses a provider"},
+  {"capability":"public endpoints / webhooks / schedules","source":"none","outcome":"none built","status":"pending","next_action":"payment webhook once a provider exists"},
+  {"capability":"secrets","source":".env in the archive (publishable values only)","outcome":"not copied; publishable key lives in src/lib/backend.ts","status":"verified","next_action":"none"},
+  {"capability":"verification","source":"-","outcome":"typecheck, lint, unit tests, production build, 102 database checks and 19 browser checks passed against a local stand-in backend","status":"pending","next_action":"repeat the admin credit flow on the real project after connecting"}
+]
