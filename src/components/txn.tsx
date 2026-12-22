@@ -3,8 +3,10 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  ChevronRight,
   Copy,
   Download,
+  Gift,
   LifeBuoy,
   Plus,
   RefreshCcw,
@@ -12,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import amazonMark from "@/assets/amazon-mark.svg.asset.json";
 import { StatusBadge } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import {
@@ -59,47 +62,112 @@ function TxnIcon({ t, credit }: { t: Txn; credit: boolean }) {
   );
 }
 
+/** A known brand's logo for the sender of a credit, matched on the stored sender name. */
+function brandLogo(t: Txn, credit: boolean): { src: string; name: string } | null {
+  if (credit && /^amazon\b/i.test(t.sender_name.trim()))
+    return { src: amazonMark.url, name: "Amazon" };
+  return null;
+}
+
+/** The amount shown as a rounded badge: neon green for money received, quiet for the rest. */
+function AmountPill({ t, credit }: { t: Txn; credit: boolean }) {
+  const received = credit && t.status === "success";
+  const Icon = isSenderCredit(t) ? Gift : ArrowDownLeft;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1.5 font-heading text-xs font-bold sm:px-3 sm:text-sm",
+        received
+          ? "border-neon/70 bg-neon/10 text-neon shadow-neon"
+          : t.status === "failed"
+            ? "border-border bg-secondary/40 text-muted-foreground line-through"
+            : "border-border bg-secondary/60 text-foreground",
+      )}
+    >
+      {received && <Icon className="size-3.5 shrink-0 sm:size-4" aria-hidden="true" />}
+      {credit ? "+" : "−"}
+      {formatINR(t.amount_paise)}
+    </span>
+  );
+}
+
 export function TxnRow({
   t,
   userId,
   onOpen,
+  featured = false,
 }: {
   t: Txn;
   userId: string;
   onOpen: (t: Txn) => void;
+  /** The dashboard look: brand logo, amount badge, text that wraps instead of being cut off. */
+  featured?: boolean;
 }) {
   const credit = isCredit(t, userId);
+  const brand = featured ? brandLogo(t, credit) : null;
   return (
     <button
       type="button"
       onClick={() => onOpen(t)}
       className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-2 focus-visible:outline-ring"
     >
-      <TxnIcon t={t} credit={credit} />
+      {brand ? (
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-success/80">
+          <img
+            src={brand.src}
+            alt={`${brand.name} logo`}
+            width={24}
+            height={24}
+            className="size-6 translate-y-px object-contain"
+          />
+        </span>
+      ) : (
+        <TxnIcon t={t} credit={credit} />
+      )}
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium">
+        <span
+          className={cn("block text-sm font-medium", featured ? "wrap-break-word" : "truncate")}
+        >
           {txnTitle(t, userId, formatINR(t.amount_paise))}
         </span>
-        <span className="block truncate text-xs text-muted-foreground">
+        <span
+          className={cn(
+            "block text-xs text-muted-foreground",
+            featured ? "wrap-break-word" : "truncate",
+          )}
+        >
           {typeLabel(t)} · {formatDateTime(t.created_at)}
         </span>
       </span>
-      <span className="text-right">
-        <span
-          className={cn(
-            "block font-mono text-sm font-medium",
-            t.status === "failed"
-              ? "text-muted-foreground line-through"
-              : credit
-                ? "text-success"
-                : "text-foreground",
-          )}
-        >
-          {credit ? "+" : "−"}
-          {formatINR(t.amount_paise)}
+      {featured ? (
+        <span className="flex items-center gap-1.5 max-[379px]:col-start-2 max-[379px]:row-start-2">
+          <span className="flex flex-col items-end gap-1 max-[379px]:items-start">
+            <AmountPill t={t} credit={credit} />
+            {t.status !== "success" && <StatusBadge status={t.status} />}
+          </span>
+          <ChevronRight
+            className="hidden size-4 shrink-0 text-muted-foreground sm:block"
+            aria-hidden="true"
+          />
         </span>
-        {t.status !== "success" && <StatusBadge status={t.status} className="mt-0.5" />}
-      </span>
+      ) : (
+        <span className="text-right">
+          <span
+            className={cn(
+              "block font-mono text-sm font-medium",
+              t.status === "failed"
+                ? "text-muted-foreground line-through"
+                : credit
+                  ? "text-success"
+                  : "text-foreground",
+            )}
+          >
+            {credit ? "+" : "−"}
+            {formatINR(t.amount_paise)}
+          </span>
+          {t.status !== "success" && <StatusBadge status={t.status} className="mt-0.5" />}
+        </span>
+      )}
     </button>
   );
 }

@@ -1,6 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Building2, ChevronRight, Eye, EyeOff, Plus, QrCode, ScanLine, Send } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Plus,
+  QrCode,
+  ScanLine,
+  Send,
+} from "lucide-react";
 import { useState } from "react";
 
 import { AppShell } from "@/components/app-shell";
@@ -158,9 +168,10 @@ function HomePage() {
           <h2 className="text-sm font-semibold">Recent transactions</h2>
           <Link
             to="/transactions"
-            className="text-xs font-medium text-muted-foreground hover:text-foreground"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             See all
+            <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </div>
         {recent.isPending || !me.data ? (
@@ -175,7 +186,7 @@ function HomePage() {
         ) : (
           <div className="-mx-2">
             {recent.data.map((t) => (
-              <TxnRow key={t.id} t={t} userId={me.data.userId} onOpen={setOpen} />
+              <TxnRow key={t.id} t={t} userId={me.data.userId} onOpen={setOpen} featured />
             ))}
           </div>
         )}
