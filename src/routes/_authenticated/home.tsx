@@ -49,10 +49,9 @@ function HomePage() {
   }
   const hidden = hiddenOverride ?? me.data?.profile.hide_balance ?? false;
   const month = summary.data?.[0];
-  const firstName = me.data?.profile.full_name.split(" ")[0] ?? "";
 
   return (
-    <AppShell title={firstName ? `Hi, ${firstName}` : "Home"}>
+    <AppShell title="Mini Wallet">
       <Tabs defaultValue="wallet">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="wallet">Wallet</TabsTrigger>
