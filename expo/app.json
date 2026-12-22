@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Mini Wallet Pro",
+    "slug": "paef955babd6745ddac44a4bb74c044dc",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "paef955babd6745ddac44a4bb74c044dc",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.miniwalletpro.tzq7xp"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.miniwalletpro.tzq7xp"
+    }
+  }
+}
