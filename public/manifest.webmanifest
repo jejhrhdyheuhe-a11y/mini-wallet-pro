@@ -2,7 +2,7 @@
   "name": "Mini Wallet Pro",
   "short_name": "Mini Wallet",
   "description": "Send, receive and track money with a personal QR code, full history and spending insights.",
-  "id": "/",
+  "id": "/mini-wallet-pro",
   "start_url": "/home",
   "scope": "/",
   "display": "standalone",
