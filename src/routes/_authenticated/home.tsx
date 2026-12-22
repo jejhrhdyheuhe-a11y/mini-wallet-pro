@@ -93,9 +93,6 @@ function HomePage() {
                   )}
                 </button>
               </div>
-              <p className="mt-3 font-mono text-sm text-white/80">
-                {me.data ? `@${me.data.profile.handle}` : " "}
-              </p>
             </div>
           </div>
         </TabsContent>
