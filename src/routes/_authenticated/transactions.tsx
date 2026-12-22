@@ -1,22 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, Search, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Download, X } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/app-shell";
 import { EmptyState, ErrorState, ListSkeleton, Pager, Panel } from "@/components/states";
 import { ReceiptDialog, TxnRow } from "@/components/txn";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { supabase } from "@/lib/backend";
 import {
   downloadBlob,
@@ -96,7 +87,6 @@ function HistoryPage() {
   const me = useQuery(meQuery);
   const userId = me.data?.userId ?? "";
   const page = search.page ?? 1;
-  const [text, setText] = useState(search.q ?? "");
   const [open, setOpen] = useState<Txn | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -114,17 +104,6 @@ function HistoryPage() {
   });
   const summary = useQuery(summaryQuery(24));
   const monthTotals = new Map((summary.data ?? []).map((m) => [m.month.slice(0, 7), m]));
-
-  const setFilter = (patch: Partial<HistorySearch>) =>
-    void navigate({
-      to: ".",
-      search: (prev) => {
-        const next: HistorySearch = { ...prev, ...patch };
-        delete next.page;
-        for (const k of Object.keys(next) as (keyof HistorySearch)[]) if (!next[k]) delete next[k];
-        return next;
-      },
-    });
 
   async function exportCsv() {
     setExporting(true);
@@ -179,129 +158,29 @@ function HistoryPage() {
 
   return (
     <AppShell title="History">
-      <Panel>
-        <form
-          role="search"
-          className="flex gap-2"
-          onSubmit={(e: FormEvent) => {
-            e.preventDefault();
-            setFilter({ q: text.trim() });
-          }}
-        >
-          <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              aria-label="Search transactions"
-              placeholder="Name, note or transaction ID"
-              className="pl-9"
-              maxLength={60}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-          </div>
-          <Button type="submit" variant="secondary">
-            Search
-          </Button>
-        </form>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="space-y-1">
-            <Label htmlFor="f-dir" className="text-xs">
-              Direction
-            </Label>
-            <Select
-              value={search.dir ?? "all"}
-              onValueChange={(v) =>
-                setFilter({
-                  dir: v === "all" ? undefined : (v as "in" | "out"),
-                } as Partial<HistorySearch>)
-              }
-            >
-              <SelectTrigger id="f-dir">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="in">Money in</SelectItem>
-                <SelectItem value="out">Money out</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="f-status" className="text-xs">
-              Status
-            </Label>
-            <Select
-              value={search.status ?? "all"}
-              onValueChange={(v) => setFilter({ status: v === "all" ? "" : v })}
-            >
-              <SelectTrigger id="f-status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="success">Successful</SelectItem>
-                <SelectItem value="failed">Failed</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="reversed">Reversed</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="f-from" className="text-xs">
-              From
-            </Label>
-            <Input
-              id="f-from"
-              type="date"
-              value={search.from ?? ""}
-              onChange={(e) => setFilter({ from: e.target.value })}
-            />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="f-to" className="text-xs">
-              To
-            </Label>
-            <Input
-              id="f-to"
-              type="date"
-              value={search.to ?? ""}
-              onChange={(e) => setFilter({ to: e.target.value })}
-            />
-          </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {list.data ? `${list.data.total} transaction${list.data.total === 1 ? "" : "s"}` : " "}
-          </p>
-          <div className="flex gap-2">
-            {hasFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setText("");
-                  void navigate({ to: ".", search: {} });
-                }}
-              >
-                <X aria-hidden="true" /> Clear
-              </Button>
-            )}
+      <div className="flex justify-end">
+        <div className="flex gap-2">
+          {hasFilters && (
             <Button
-              variant="secondary"
+              variant="ghost"
               size="sm"
-              disabled={exporting || !list.data || list.data.total === 0}
-              onClick={() => void exportCsv()}
+              onClick={() => void navigate({ to: ".", search: {} })}
             >
-              <Download aria-hidden="true" /> {exporting ? "Exporting…" : "Export CSV"}
+              <X aria-hidden="true" /> Clear
             </Button>
-          </div>
+          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={exporting || !list.data || list.data.total === 0}
+            onClick={() => void exportCsv()}
+          >
+            <Download aria-hidden="true" /> {exporting ? "Exporting…" : "Export CSV"}
+          </Button>
         </div>
-      </Panel>
+      </div>
 
-      <Panel className="mt-5">
+      <Panel className="mt-4">
         {list.isPending ? (
           <ListSkeleton rows={8} />
         ) : list.isError ? (
