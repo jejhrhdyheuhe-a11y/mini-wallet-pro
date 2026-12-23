@@ -22,12 +22,26 @@ import type { Role } from "@/lib/wallet-queries";
 // every admin action re-checks the role inside the database.
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
-    const { data, error } = await supabase
-      .from("admin_roles")
-      .select("role")
-      .eq("user_id", context.userId);
-    if (error || data.length === 0) throw redirect({ to: "/home" });
-    return { roles: data.map((r) => r.role as Role) };
+    // Remembered for a minute, so moving between admin pages does not wait on the database.
+    let roles: Role[];
+    try {
+      roles = await context.queryClient.ensureQueryData({
+        queryKey: ["admin-roles", context.userId],
+        staleTime: 60_000,
+        queryFn: async () => {
+          const { data, error } = await supabase
+            .from("admin_roles")
+            .select("role")
+            .eq("user_id", context.userId);
+          if (error) throw error;
+          return data.map((r) => r.role as Role);
+        },
+      });
+    } catch {
+      throw redirect({ to: "/home" });
+    }
+    if (roles.length === 0) throw redirect({ to: "/home" });
+    return { roles };
   },
   head: () => ({
     meta: [{ title: "Admin — Mini Wallet" }, { name: "robots", content: "noindex" }],
@@ -52,7 +66,7 @@ function AdminLayout() {
   const { roles } = Route.useRouteContext();
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b bg-background/94 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-3">
             <Logo showName={false} />

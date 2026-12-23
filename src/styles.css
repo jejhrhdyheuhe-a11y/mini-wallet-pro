@@ -149,6 +149,7 @@
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+    touch-action: manipulation;
   }
   h1,
   h2,
@@ -182,11 +183,11 @@
   mask-image: radial-gradient(circle at center, black 40%, transparent 100%);
 }
 @utility animate-slide-up {
-  animation: slide-up 0.3s ease-out;
+  animation: slide-up 0.18s ease-out;
 }
 @keyframes slide-up {
   from {
-    transform: translateY(14px);
+    transform: translateY(8px);
     opacity: 0;
   }
   to {

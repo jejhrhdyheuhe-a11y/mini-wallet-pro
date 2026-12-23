@@ -49,15 +49,23 @@ const bottomNav = [
   { to: "/profile", label: "Profile", icon: User },
 ] as const satisfies readonly { to: string; label: string; icon: LucideIcon }[];
 
-/** Keeps the balance and notifications fresh and records the visit once per page load. */
-function useWalletLive(userId: string | undefined) {
+let visitRecordedFor: string | null = null;
+
+/**
+ * Keeps the balance and notifications fresh and records the visit once per page load.
+ * Mounted once by the signed-in layout, so moving between pages keeps one live connection.
+ */
+export function useWalletLive(userId: string | undefined) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!userId) return;
-    void supabase.rpc("record_login", { _user_agent: navigator.userAgent }).then(() => undefined);
-    void supabase.rpc("claim_admin_invite").then(({ data }) => {
-      if (data) void queryClient.invalidateQueries({ queryKey: ["me"] });
-    });
+    if (visitRecordedFor !== userId) {
+      visitRecordedFor = userId;
+      void supabase.rpc("record_login", { _user_agent: navigator.userAgent }).then(() => undefined);
+      void supabase.rpc("claim_admin_invite").then(({ data }) => {
+        if (data) void queryClient.invalidateQueries({ queryKey: ["me"] });
+      });
+    }
     const suffix = Math.random().toString(36).slice(2);
     const channel = supabase
       .channel(`wallet-${userId}-${suffix}`)
@@ -114,7 +122,6 @@ export function AppShell({
   const me = useQuery(meQuery);
   const unread = useQuery(unreadCountQuery);
   const signOut = useSignOut();
-  useWalletLive(me.data?.userId);
   const isStaff = (me.data?.roles.length ?? 0) > 0;
   const suspended = me.data?.profile.status === "suspended";
 
@@ -160,7 +167,7 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 border-b bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+        <header className="sticky top-0 z-30 border-b bg-background/92 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <div className="mx-auto grid h-14 max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4">
             <div className="flex min-w-0 items-center gap-2">
               {back ? (
@@ -221,7 +228,7 @@ export function AppShell({
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/94 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-5">
           {bottomNav.map((item) => {

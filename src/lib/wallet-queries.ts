@@ -11,8 +11,9 @@ export const meQuery = queryOptions({
   queryKey: ["me"],
   staleTime: 15_000,
   queryFn: async () => {
-    const { data: auth } = await supabase.auth.getUser();
-    const user = auth.user;
+    // The saved session names the user without a network trip; the database checks every read.
+    const { data: auth } = await supabase.auth.getSession();
+    const user = auth.session?.user;
     if (!user) throw new Error("You are signed out");
     const [p, w, r] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(),
